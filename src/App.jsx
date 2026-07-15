@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { SEED } from "./seedData.js";
 
 /* ---------------------------------------------------------------------- */
 /*  LONGEVITY WIRE — WORLDWIDE EDITION + CROHN'S WATCH                      */
@@ -254,10 +255,14 @@ export default function LongevityWire() {
       });
     } catch (err) {
       console.error(err);
+      const seed = SEED[channelId];
       patch({
         loading: false,
         error:
-          "Couldn't assemble the briefing — the search may have returned an unexpected format. Run it again.",
+          "Live scan needs the deployed backend with an API key. Showing the latest saved briefing below.",
+        ...(seed
+          ? { translations: { en: seed.stories }, activeLang: "en", briefDate: seed.date }
+          : {}),
       });
     }
   };
@@ -589,16 +594,17 @@ Cover in plain prose, ~150 words: what was actually found or approved, study/tec
 }
 
 function makeInitialState(channel) {
+  const seed = SEED[channel.id];
   return {
     selected: channel.defaultSelected,
     region: "worldwide",
     language: "en",
     loading: false,
     translating: false,
-    briefDate: null,
+    briefDate: seed ? seed.date : null,
     error: null,
     expanded: {},
-    translations: {},
+    translations: seed ? { en: seed.stories } : {},
     activeLang: "en",
   };
 }
